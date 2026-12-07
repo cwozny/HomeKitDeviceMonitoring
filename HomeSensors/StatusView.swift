@@ -61,7 +61,7 @@ struct StatusView: View
 
 #if targetEnvironment(macCatalyst)
 /// Turns off the window's minimize and close buttons. Either one makes the app not visible, and HomeKit
-/// sends no changes to an app that isn't visible.
+/// sends no changes to an app that isn't visible. When the window is on the screen, it also starts AppVisibility.
 private struct WindowLock: UIViewRepresentable
 {
   func makeUIView(context: Context) -> LockingView
@@ -82,6 +82,15 @@ private struct WindowLock: UIViewRepresentable
       {
         behaviors.isMiniaturizable = false
         behaviors.isClosable = false
+      }
+
+      // Later, so that AppKit has finished making the window.
+      if window != nil
+      {
+        Task
+        {
+          AppVisibility.shared.start()
+        }
       }
     }
   }
