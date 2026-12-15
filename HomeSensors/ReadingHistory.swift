@@ -111,8 +111,9 @@ final class ReadingHistory: @unchecked Sendable
     )
   }
 
-  /// ~/Library/Application Support/<bundle ID>, which holds history.tsv, history-archive.tsv, and history-rejected.tsv.
-  private static func defaultFolder() -> URL?
+  /// ~/Library/Application Support/<bundle ID>, which holds history.tsv, history-archive.tsv, history-rejected.tsv, and
+  /// device-ids.json.
+  static func defaultFolder() -> URL?
   {
     let manager = FileManager.default
     guard let support = manager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else

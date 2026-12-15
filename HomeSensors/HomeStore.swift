@@ -30,6 +30,8 @@ final class HomeStore: NSObject
   @ObservationIgnored private var lastPush: Date?
   /// True while the app signs up again for changes, so that another long pause doesn't start a second round.
   @ObservationIgnored private var isSigningUpAgain = false
+  /// Keeps each device's ID when HomeKit gives the accessory a new identifier. Nil in demo launches.
+  @ObservationIgnored private var identities: DeviceIdentities?
 
   /// Records HomeKit problems that the app works around without showing them. To read them on the host:
   /// log show --predicate 'subsystem == "<bundle ID>"' --last 1d
@@ -55,6 +57,7 @@ final class HomeStore: NSObject
     {
       return
     }
+    identities = DeviceIdentities.forLaunch()
     let manager = HMHomeManager()
     manager.delegate = self
     self.manager = manager
@@ -267,6 +270,7 @@ final class HomeStore: NSObject
     }
     let homes = manager.homes
     var snapshots: [DeviceSnapshot] = []
+    var entries: [DeviceIdentities.Entry] = []
     for home in homes
     {
       for accessory in home.accessories
@@ -274,9 +278,20 @@ final class HomeStore: NSObject
         if let snapshot = DeviceSnapshot(accessory: accessory, home: home)
         {
           snapshots.append(snapshot)
+          entries.append(DeviceIdentities.Entry(uniqueIdentifier: accessory.uniqueIdentifier, stableKey: HomeKitMapping.stableKey(of: accessory)))
         }
       }
     }
+
+    if let identities
+    {
+      let ids = identities.ids(for: entries)
+      for index in snapshots.indices
+      {
+        snapshots[index].id = ids[index]
+      }
+    }
+
     devices = snapshots
     phase = homes.isEmpty ? .noHomes : .ready
   }
