@@ -26,6 +26,22 @@ enum HomeKitMapping
     }
     return result
   }
+
+  /// A key for the accessory that HomeKit doesn't change: its Matter node ID, or else the serial number that HomeKit
+  /// already knows. Nil if it has neither.
+  static func stableKey(of accessory: HMAccessory) -> String?
+  {
+    var serialNumber: String?
+    for service in accessory.services where service.serviceType == HMServiceTypeAccessoryInformation
+    {
+      for characteristic in service.characteristics where characteristic.characteristicType == HMCharacteristicTypeSerialNumber
+      {
+        serialNumber = characteristic.value as? String
+      }
+    }
+
+    return DeviceIdentities.stableKey(matterNodeID: accessory.matterNodeID, serialNumber: serialNumber, manufacturer: accessory.manufacturer, model: accessory.model)
+  }
 }
 
 extension Reading.Kind
